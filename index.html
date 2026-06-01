@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 页面核心关键词 -->
+    <meta name="keywords" content="鬼灭之刃 无限城篇,世界大战,侏罗纪世界重生,神奇四侠,碟中谍8,驯龙高手,坏蛋联盟2,星际穿越,哪吒之魔童闹海,疾速追杀,死神来了,最新电影,海外院线电影,热门影片">
+    <title>热门电影合集</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            /* 【背景相关】初始背景色，当无海报图时显示 */
+            background-color: #0f172a;
+            /* 【背景相关】背景图片过渡效果，切换时更平滑 */
+            transition: background-image 0.5s ease-in-out;
+            color: #f8fafc;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            /* 【背景相关】添加半透明背景，确保内容在背景图上清晰可读 */
+            background-color: rgba(15, 23, 42, 0.85);
+            padding: 30px;
+            border-radius: 16px;
+            backdrop-filter: blur(5px);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+            color: #fbbf24;
+            font-size: 2.5rem;
+        }
+        /* 影片网格布局 */
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+            min-height: 600px;
+        }
+        /* 影片卡片样式 */
+        .movie-card {
+            background-color: #1e293b;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #334155;
+        }
+        .movie-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(251, 191, 36, 0.2);
+            border-color: #fbbf24;
+        }
+        .movie-poster {
+            width: 100%;
+            height: 380px;
+            background-color: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 1.2rem;
+            background-image: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            /* 【背景相关】海报容器设置溢出隐藏 */
+            overflow: hidden;
+        }
+        /* 【背景相关】嵌入的海报图片样式 */
+        .poster-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* 保持图片比例并填满容器 */
+            display: none; /* 默认隐藏，有图片地址时显示 */
+        }
+        /* 【背景相关】当有图片地址时显示图片，隐藏文字 */
+        .movie-poster.has-img .poster-img {
+            display: block;
+        }
+        .movie-poster.has-img span {
+            display: none;
+        }
+        .movie-info {
+            padding: 20px;
+        }
+        .movie-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .movie-score {
+            color: #fbbf24;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        /* 分页样式 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .page-btn {
+            padding: 10px 18px;
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #f8fafc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        .page-btn:hover, .page-btn.active {
+            background-color: #fbbf24;
+            color: #0f172a;
+            border-color: #fbbf24;
+        }
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        /* 模态框样式 */
+        .modal-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+        .modal-content {
+            width: 100%;
+            max-width: 1200px;
+            background-color: #1e293b;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #fbbf24;
+            color: #0f172a;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .modal-title {
+            padding: 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-bottom: 1px solid #334155;
+        }
+        /* 视频iframe容器 */
+        .video-container {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background-color: #000;
+        }
+        .video-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>治愈类电影合集</h1>
+        <!-- 影片展示区域 -->
+        <div class="movie-grid" id="movieGrid"></div>
+        <!-- 分页按钮区域 -->
+        <div class="pagination" id="pagination"></div>
+    </div>
+
+    <!-- 视频播放模态框 -->
+    <div class="modal-mask" id="modalMask">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">×</button>
+            <div class="modal-title" id="modalTitle"></div>
+            <div class="video-container">
+                <!-- 第1-30部电影通用嵌入位置，点击对应影片后在此填入该影片的第三方视频平台嵌入地址 -->
+                <iframe id="videoIframe" src="" allowfullscreen="true" allow="autoplay; fullscreen"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 30部电影完整数据，每部影片独立配置，新增 posterUrl 用于存储海报图片地址
+        const movieList = [
+            { id: 1, name: "海蒂和爷爷", score: 9.7, videoUrl: "https://v.qq.com/x/cover/y2rxtkwgsvbkdw9/w0046zuyoa5.html", posterUrl: "https://n.sinaimg.cn/sinakd10107/439/w1327h712/20210828/6837-b88b950333bc35c6775bdc86d399cfb9.jpg" },
+            { id: 2, name: "绿皮书", score: 9.7, videoUrl: "https://v.qq.com/x/cover/r9umzdo0yjelfg1/n0030x2ucda.html", posterUrl: "https://ts3.tc.mm.bing.net/th/id/OIP-C.CiMdn14QScVsCGbuTwL8yQHaKD?rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: 3, name: "放牛班的春天", score: 9.5, videoUrl: "https://v.qq.com/x/cover/3u551qgyjhil9l7/w0046yrp3ny.html", posterUrl: "https://n.sinaimg.cn/sinakd20110/120/w1440h1080/20221204/9f34-5f334e17b0f5501d49ab1535d19dab9f.jpg" },
+            { id: 4, name: "怦然心动", score: 9.5, videoUrl: "https://v.qq.com/x/cover/997m2fipgc6erv7/h0022fp0vk9.html", posterUrl: "https://ts1.tc.mm.bing.net/th/id/R-C.b2bea884911329e8a9cb22176c9625a0?rik=MXYDcsoMErPAXg&riu=http%3a%2f%2fn.sinaimg.cn%2fsinacn19%2f128%2fw2048h1280%2f20180320%2fecbb-fyskeuc8357977.jpg&ehk=q63QuQc1IEqWRD7b3DicfyzP36piZwnkRHtNxsRIjow%3d&risl=&pid=ImgRaw&r=0" },
+            { id: 5, name: "银河补习班", score: 9.6, videoUrl: "https://v.qq.com/x/cover/p6xvg0ft471pcj8/l00321cue7j.html", posterUrl: "https://ts1.tc.mm.bing.net/th/id/R-C.a35bcaa17f944ba4ea0d102c848ea6a6?rik=qzvVtPhk6L5KLw&riu=http%3a%2f%2fn.sinaimg.cn%2fsinacn20190717s%2f497%2fw1817h1080%2f20190717%2f8bec-hzxsvnn6766249.jpg&ehk=f8JhjCLZGcEg8vax%2f8G8UKv9o1wjIjalgje0xu6A%2f0A%3d&risl=&pid=ImgRaw&r=0" },
+            { id: 6, name: "热烈", score: 9.4, videoUrl: "https://v.qq.com/x/cover/mzc00200dp7dbwh/v4101w2mlpz.html", posterUrl: "https://ts3.tc.mm.bing.net/th/id/OIP-C.dmQ79DeS2JE5pdd9xdmxPQHaLH?rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: 7, name: "送你一朵小红花", score: 9.6, videoUrl: "https://v.qq.com/x/cover/mzc00200oxq32bf/a00361knb0n.html", posterUrl: "https://ts4.tc.mm.bing.net/th/id/OIP-C.RqN6g8qJvmAYrgMSYkx6aAHaKX?rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: 8, name: "被我弄丢的你", score: 9.0, videoUrl: "https://v.qq.com/x/cover/mzc00200jilynhx/k4100t9vkit.html", posterUrl: "https://ts3.tc.mm.bing.net/th/id/OIP-C.T9awVYCfNlrnNhA5-mG9KgHaKY?rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: 9, name: "哪吒之魔童脑海", score: 9.5, videoUrl: "https://v.qq.com/x/cover/mzc00200tjkzeps/y4101qnn3jo.html", posterUrl: "https://gd-hbimg.huaban.com/23ebc48c76c5520ae366d47c4d50e9a1320347f8318148-qaVmHT_fw658" },
+            { id: 10, name: "最后的真相", score: 8.5, videoUrl: "https://v.qq.com/x/cover/mzc00200w2oazbl/c0047yg867a.html", posterUrl: "https://ts1.tc.mm.bing.net/th/id/R-C.938d016ac177f7c5ff711ede1c3560a1?rik=gDtdT5ORJZk1vA&riu=http%3a%2f%2fn.sinaimg.cn%2fsinakd20109%2f588%2fw888h500%2f20230825%2fc2a4-8967f5c4caacd5d35e603b5b2c23243a.jpg&ehk=GWVboCXsxeWQy7uMW7sFOuQkKciOQ3irZFrMGWGT97k%3d&risl=&pid=ImgRaw&r=0" },
+            { id: 11, name: "我的朋友安德烈", score: 9.1, videoUrl: "https://v.qq.com/x/cover/mzc00200izrjw88/f4101ksgpik.html", posterUrl: "https://ts3.tc.mm.bing.net/th/id/OIP-C.loxIeIc7hRCSbwayftkhXAHaEK?rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: 12, name: "深海", score: 9.0, videoUrl: "https://v.qq.com/x/cover/jkxldo6czqaxz7f/j0045g5jl8s.html", posterUrl: "https://ts1.tc.mm.bing.net/th/id/R-C.f927a38e1624445fd743afd653b6d039?rik=Y6Bil3s7rbk1Jw&riu=http%3a%2f%2fi1.hdslb.com%2fbfs%2farchive%2fb0c726e3b26c2a90717daf2368141d038425f847.jpg&ehk=FlvCcHu0ZcLL92hU0drNDUCO0jHrh8PSYlh%2fK3cNmag%3d&risl=&pid=ImgRaw&r=0" },
+            { id: 13, name: "灿烂的她", score: 9.1, videoUrl: "https://v.qq.com/x/cover/mzc002002337olb/b4100joqg3t.html", posterUrl: "https://p2.ssl.img.360kuai.com/t019ff9c47d8185024a.jpg" },
+            { id: 14, name: "寻梦环游记", score: 9.6, videoUrl: "https://v.qq.com/x/cover/vjrvzv3s517g6m8/w0025hgvzin.html", posterUrl: "https://ts1.tc.mm.bing.net/th/id/R-C.c4a4ff47004ec20a3fb8062f4a8b95ee?rik=nadBB%2bsNvIPx%2bw&riu=http%3a%2f%2fshmtu.yiban.cn%2ffilesystem%2fns1%2ff5%2ffe%2f85%2f5a%2f8a413b3f0e40c352.jpeg&ehk=8SMCTcN1nhc2wcCs%2buKvAh6q7ClEQkeyEP8w2Lcs3do%3d&risl=&pid=ImgRaw&r=0" },
+            { id: 15, name: "疯狂动物城", score: 9.5, videoUrl: "https://v.qq.com/x/cover/fhe2h7sop52qzza/l0020h13orj.html", posterUrl: "https://haowallpaper.com/link/common/file/getCroppingImg/18058438128946560" },
+            { id: 16, name: "你的名字", score: 9.6, videoUrl: "https://v.qq.com/x/cover/gz9q7kd8wviwkxv/m0024nvac3j.html", posterUrl: "https://pic1.zhimg.com/v2-6f6a7238c9906af5244a8bc763d2d83a_r.jpg" },
+            { id: 17, name: "天气之子", score: 9.5, videoUrl: "https://v.qq.com/x/cover/mzc00200fk7ihvs/e0034fipmex.html", posterUrl: "https://wallpaperm.cmcm.com/f36c1e90ac768ba43fb22a04fdc71b9e.jpg" },
+            { id: 18, name: "时间之子", score: 9.5, videoUrl: "https://v.qq.com/x/cover/mzc00200c9a4ug6/l4101azh71i.html", posterUrl: "https://ts1.tc.mm.bing.net/th/id/OIP-C.DgtFs6HDYzmCDCO_a7FywQHaEK?rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: 19, name: "不说话的爱", score: 9.7, videoUrl: "https://v.qq.com/x/cover/mzc00200vdoh09g/b4101k84qjn.html", posterUrl: "https://tse3-mm.cn.bing.net/th/id/OIP-C.7SBq-0dGOcf8SnsVlF__kgHaEK?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: 20, name: "震耳欲聋", score: 9.6, videoUrl: "https://v.qq.com/x/cover/mzc00200v9le4pq/s4101wlruqh.html", posterUrl: "https://ts1.tc.mm.bing.net/th/id/R-C.8e80c493f563dfc6f4faff39c0fa64d0?rik=dPB2BXrVKccQig&riu=http%3a%2f%2fimg5.mtime.cn%2fmg%2f2025%2f09%2f25%2f132001.84006578.jpg&ehk=R4djMDIlTj7f7MBDaaaRMTcx2nj7SaCeNCSMl3KLDCo%3d&risl=&pid=ImgRaw&r=0" },
+            { id: 21, name: "过家家", score: 9.4, videoUrl: "https://v.qq.com/x/cover/mzc002006peiedz/c4101ruzpr1.html", posterUrl: "https://ts1.tc.mm.bing.net/th/id/R-C.28abbd15ffd00168099a3bc39ffb1cf8?rik=f3iAD85UCTFZDQ&riu=http%3a%2f%2fimg5.mtime.cn%2fmt%2f2025%2f12%2f31%2f112647.85477150_1280X720X2.jpg&ehk=wYR5xMGinYwDqMWX%2fMMAp6wHHf0JW8%2fkG4RKFBHD%2bSA%3d&risl=&pid=ImgRaw&r=0" },
+            { id: 22, name: "学爸", score: 8.8, videoUrl: "https://v.qq.com/x/cover/mzc00200is68204/a004785zsi5.html", posterUrl: "https://ts4.tc.mm.bing.net/th/id/OIP-C.4Fz6rzJmX7qjH8sf5BT8RQHaLH?rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: 23, name: "浪浪人生", score: 9.2, videoUrl: "https://v.qq.com/x/cover/mzc00200n9des5u/r4101t7kvhk.html", posterUrl: "https://ts1.tc.mm.bing.net/th/id/R-C.09cc4a7cddcfa7cce43cbd27c9acb733?rik=S89se%2fWoprd4tQ&riu=http%3a%2f%2fp9.qhimg.com%2ft11508c75c89cc2eccbe65de6cb.jpg&ehk=PnJQEHLfoAhJnevc9qXvvlsHLVVIKBguBR3ZFm68EV4%3d&risl=&pid=ImgRaw&r=0" },
+            { id: 24, name: "飞驰人生", score: 9.6, videoUrl: "https://v.qq.com/x/cover/mzc00200rx67svy/q410050ws4m.html", posterUrl: "https://ts2.tc.mm.bing.net/th/id/OIP-C.2BOKui13tZ5Nhsu7Sm3gEQHaLH?rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: 25, name: "肖生克的救赎", score: 9.8, videoUrl: "https://v.qq.com/x/cover/1o29ui77e85grdr/h0022ah1yrf.html", posterUrl: "https://n.sinaimg.cn/spider20210727/445/w550h695/20210727/acac-52a9ba57899f27fa6edd5f6c17900b07.jpg" },
+            { id: 26, name: "长安三万里", score: 9.3, videoUrl: "https://v.qq.com/x/cover/mzc00200887tz3a/j0047vc63o5.html?cut_vid=u004793jqho&scene_id=3&start=3890", posterUrl: "https://ts2.tc.mm.bing.net/th/id/OIP-C.IketG7GA96COVB5MGiocxAHaKN?rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: 27, name: "弱点", score: 9.7, videoUrl: "https://v.qq.com/x/cover/ugkttnywlcyooqz/z0022u6fwut.html?cut_vid=b0041a9iy28&scene_id=3&start=183", posterUrl: "https://ts1.tc.mm.bing.net/th/id/OIP-C.3Gu9NXLDhoonr45RAzmDxQHaFY?rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: 28, name: "德鲁大叔", score: 9.5, videoUrl: "https://v.qq.com/x/cover/p9vr540o43ctp68/t0030ytq4gl.html?cut_vid=t4100oe2gtn&scene_id=3&start=2157", posterUrl: "https://ts1.tc.mm.bing.net/th/id/OIP-C.uSthe8-P2ZwKlls9yW2qtwHaFE?rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: 29, name: "天才少女", score: 9.4, videoUrl: "https://v.qq.com/x/cover/eit2dam14jdqele/n0033cbepu6.html?cut_vid=c4100r4rgjy&scene_id=3&start=1318", posterUrl: "https://puui.qpic.cn/vcover_vt_pic/0/eit2dam14jdqele1586327565166/0" },
+            { id: 30, name: "照明商店", score: 9.0, videoUrl: "https://v.qq.com/x/cover/mzc00200hl7a86v/y0048yggwci.html?cut_vid=t00487mo9nm&scene_id=3&start=1003", posterUrl: "https://ts4.tc.mm.bing.net/th/id/OIP-C.c3Zy4UBNetARS-UyZ8c8kAHaKX?rs=1&pid=ImgDetMain&o=7&rm=3" }
+        ];
+
+        // 分页配置：每页6部，共5页
+        const pageSize = 6;
+        let currentPage = 1;
+        const totalPage = Math.ceil(movieList.length / pageSize);
+
+        // DOM元素
+        const movieGrid = document.getElementById('movieGrid');
+        const pagination = document.getElementById('pagination');
+        const modalMask = document.getElementById('modalMask');
+        const modalClose = document.getElementById('modalClose');
+        const modalTitle = document.getElementById('modalTitle');
+        const videoIframe = document.getElementById('videoIframe');
+
+        // 【新增功能】核心函数：将图片设置为网页背景
+        function setPageBackground(imgUrl) {
+            if (imgUrl) {
+                // 设置背景图片
+                document.body.style.backgroundImage = `url(${imgUrl})`;
+                // 背景图片覆盖整个视口
+                document.body.style.backgroundSize = 'cover';
+                // 背景图片居中显示
+                document.body.style.backgroundPosition = 'center center';
+                // 背景图片固定，不随页面滚动
+                document.body.style.backgroundAttachment = 'fixed';
+                // 背景图片不重复
+                document.body.style.backgroundRepeat = 'no-repeat';
+            } else {
+                // 如果没有图片地址，恢复初始背景色
+                document.body.style.backgroundImage = 'none';
+            }
+        }
+
+        // 【新增功能】辅助函数：切换页面时自动更新背景为当前页第一部有海报的影片
+        function updateBackgroundForCurrentPage() {
+            const start = (currentPage - 1) * pageSize;
+            const end = start + pageSize;
+            const currentMovies = movieList.slice(start, end);
+            // 查找当前页第一个有海报地址的影片
+            const firstMovieWithPoster = currentMovies.find(movie => movie.posterUrl);
+            if (firstMovieWithPoster) {
+                setPageBackground(firstMovieWithPoster.posterUrl);
+            }
+        }
+
+        // 渲染当前页影片
+        function renderMovies() {
+            movieGrid.innerHTML = '';
+            const start = (currentPage - 1) * pageSize;
+            const end = start + pageSize;
+            const currentMovies = movieList.slice(start, end);
+
+            currentMovies.forEach(movie => {
+                const card = document.createElement('div');
+                card.className = 'movie-card';
+                // 精准绑定对应影片的点击事件
+                card.onclick = () => openModal(movie);
+                
+                // 【背景相关】判断是否有海报地址，用于控制CSS类名
+                const hasImgClass = movie.posterUrl ? 'has-img' : '';
+
+                card.innerHTML = `
+                    <div class="movie-poster ${hasImgClass}">
+                        <!-- 【背景相关】嵌入img标签，用于展示海报并作为背景图来源 -->
+                        <img src="${movie.posterUrl}" alt="${movie.name}" class="poster-img">
+                        <span>${movie.name}</span>
+                    </div>
+                    <div class="movie-info">
+                        <div class="movie-name">${movie.name}</div>
+                        <div class="movie-score">评分：${movie.score}/10</div>
+                    </div>
+                `;
+                movieGrid.appendChild(card);
+            });
+        }
+
+        // 渲染分页按钮
+        function renderPagination() {
+            pagination.innerHTML = '';
+            
+            const prevBtn = document.createElement('button');
+            prevBtn.className = 'page-btn';
+            prevBtn.innerText = '上一页';
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.onclick = () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderMovies();
+                    renderPagination();
+                    // 【背景相关】切换页面后更新背景
+                    updateBackgroundForCurrentPage();
+                }
+            };
+            pagination.appendChild(prevBtn);
+
+            for (let i = 1; i <= totalPage; i++) {
+                const pageBtn = document.createElement('button');
+                pageBtn.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+                pageBtn.innerText = i;
+                pageBtn.onclick = () => {
+                    currentPage = i;
+                    renderMovies();
+                    renderPagination();
+                    // 【背景相关】切换页面后更新背景
+                    updateBackgroundForCurrentPage();
+                };
+                pagination.appendChild(pageBtn);
+            }
+
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'page-btn';
+            nextBtn.innerText = '下一页';
+            nextBtn.disabled = currentPage === totalPage;
+            nextBtn.onclick = () => {
+                if (currentPage < totalPage) {
+                    currentPage++;
+                    renderMovies();
+                    renderPagination();
+                    // 【背景相关】切换页面后更新背景
+                    updateBackgroundForCurrentPage();
+                }
+            };
+            pagination.appendChild(nextBtn);
+        }
+
+        // 打开对应影片的播放模态框
+        function openModal(movie) {
+            modalTitle.innerText = movie.name;
+            // 精准加载对应影片的留白地址，后续只需在movieList中给对应movie的videoUrl赋值即可
+            videoIframe.src = movie.videoUrl;
+            modalMask.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            // 【背景相关】点击影片卡片时，将该影片的海报设置为网页背景
+            setPageBackground(movie.posterUrl);
+        }
+
+        // 关闭模态框
+        function closeModal() {
+            modalMask.style.display = 'none';
+            videoIframe.src = '';
+            document.body.style.overflow = 'auto';
+        }
+
+        modalClose.onclick = closeModal;
+        modalMask.onclick = (e) => {
+            if (e.target === modalMask) {
+                closeModal();
+            }
+        };
+
+        document.onkeydown = (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        };
+
+        window.onload = () => {
+            renderMovies();
+            renderPagination();
+            // 【背景相关】页面加载完成后，初始化背景为当前页第一部有海报的影片
+            updateBackgroundForCurrentPage();
+        };
+    </script>
+</body>
+</html>
