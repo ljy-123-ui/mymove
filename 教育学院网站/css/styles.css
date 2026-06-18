@@ -1,0 +1,51 @@
+/* 自定义字体和颜色变量 */
+    :root {
+        --primary-color: #003366;
+        --secondary-color: #0059b3;
+        --neutral-color: #f5f7fa;
+    }
+
+    /* 自定义排版样式 */
+    body {
+        font-family: 'Inter', sans-serif;
+    }
+
+    h1, h2, h3 {
+        font-family: 'Roboto', sans-serif;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+    }
+
+    /* 响应式图片样式 */
+    img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    /* 自定义按钮样式 */
+    .btn-primary {
+        @apply bg-blue-900 text-white font-bold rounded-full py-3 px-8 shadow-lg hover:shadow-xl transition-shadow;
+    }
+
+    /* 媒体查询优化移动端显示 */
+    @media (max-width: 768px) {
+        .nav-item {
+            text-align: center;
+            margin: 0.5rem 0;
+        }
+
+        .grid-cols-1 {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* 动画效果 */
+    .hover-scale {
+        transition: transform 0.2s ease-in-out;
+    }
+
+    .hover-scale:hover {
+        transform: scale(1.02);
+    }
+    
